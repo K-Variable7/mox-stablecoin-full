@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decentralized Stable Coin</title>
+    <style>
+        :root {
+            /* Light mode colors */
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --text-primary: #333;
+            --text-secondary: #666;
+            --card-bg: white;
+            --card-shadow: rgba(0, 0, 0, 0.1);
+            --border-color: #eee;
+            --input-border: #e1e5e9;
+            --input-focus: #667eea;
+            --success-bg: #d4edda;
+            --success-text: #155724;
+            --success-border: #c3e6cb;
+            --error-bg: #f8d7da;
+            --error-text: #721c24;
+            --error-border: #f5c6cb;
+            --info-bg: #d1ecf1;
+            --info-text: #0c5460;
+            --info-border: #bee5eb;
+            --loading-border: #f3f3f3;
+            --loading-top: #667eea;
+            --header-text: white;
+            --chart-title: white;
+        }
+
+        [data-theme="dark"] {
+            /* Dark mode colors */
+            --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --card-bg: #2a2a3e;
+            --card-shadow: rgba(0, 0, 0, 0.3);
+            --border-color: #404040;
+            --input-border: #555;
+            --input-focus: #7c3aed;
+            --success-bg: #1a4d3a;
+            --success-text: #4ade80;
+            --success-border: #166534;
+            --error-bg: #4d1a1a;
+            --error-text: #f87171;
+            --error-border: #7f1d1d;
+            --info-bg: #1a3a4d;
+            --info-text: #60a5fa;
+            --info-border: #1e40af;
+            --loading-border: #404040;
+            --loading-top: #7c3aed;
+            --header-text: #f0f0f0;
+            --chart-title: #f0f0f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-primary);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--header-text);
+            position: relative;
+            padding-top: 25px; /* Add padding to prevent overlap with theme toggle */
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--card-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 20px;
+            color: var(--text-primary);
+            z-index: 1000;
+            box-shadow: 0 2px 8px var(--card-shadow);
+        }
+
+        .theme-toggle:hover {
+            background: var(--input-border);
+            transform: scale(1.1);
+            border-color: var(--input-focus);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px var(--card-shadow);
+            transition: transform 0.2s, background 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        [data-theme="dark"] .card h3 {
+            color: #7c3aed;
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .stat:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .actions {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px var(--card-shadow);
+            transition: background 0.3s ease;
+        }
+
+        .actions h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        [data-theme="dark"] .actions h3 {
+            color: #7c3aed;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--input-border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            background: var(--card-bg);
+            color: var(--text-primary);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--input-focus);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: transform 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid var(--success-border);
+        }
+
+        .status.error {
+            background: var(--error-bg);
+            color: var(--error-text);
+            border: 1px solid var(--error-border);
+        }
+
+        .status.info {
+            background: var(--info-bg);
+            color: var(--info-text);
+            border: 1px solid var(--info-border);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--loading-border);
+            border-top: 3px solid var(--loading-top);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .stat-value.success {
+            color: #28a745;
+        }
+
+        [data-theme="dark"] .stat-value.success {
+            color: #4ade80;
+        }
+
+        .stat-value.error {
+            color: #dc3545;
+        }
+
+        [data-theme="dark"] .stat-value.error {
+            color: #f87171;
+        }
+
+        .connect-btn {
+            background: #28a745 !important;
+        }
+
+        .connect-btn:hover {
+            background: #218838 !important;
+        }
+
+        /* Charts section */
+        .charts-section h2 {
+            color: var(--chart-title);
+            text-align: center;
+            margin: 30px 0;
+            transition: color 0.3s ease;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .card h3 {
+                font-size: 1.1rem;
+            }
+
+            .actions {
+                padding: 15px;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+
+            .charts-section h2 {
+                font-size: 1.5rem;
+                margin: 20px 0;
+            }
+
+            .theme-toggle {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .header p {
+                font-size: 0.9rem;
+            }
+
+            .card {
+                padding: 12px;
+            }
+
+            .stat {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .stat-label {
+                font-size: 0.9rem;
+            }
+
+            .stat-value {
+                font-size: 0.95rem;
+            }
+
+            .form-group input, .form-group select {
+                padding: 8px;
+                font-size: 0.9rem;
+            }
+
+            .btn {
+                padding: 8px 16px;
+                font-size: 0.85rem;
+            }
+
+            .status {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+
+            .theme-toggle {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+                top: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button id="themeToggle" class="theme-toggle" title="Toggle Dark Mode">🌙</button>
+            <h1>🪙 Decentralized Stable Coin</h1>
+            <p>A collateralized stablecoin built on blockchain technology</p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>📊 Protocol Stats</h3>
+                <div class="stat">
+                    <span class="stat-label">Total DSC Supply</span>
+                    <span class="stat-value" id="totalSupply">Loading...</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">WETH Deposited</span>
+                    <span class="stat-value" id="wethDeposited">Loading...</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">WBTC Deposited</span>
+                    <span class="stat-value" id="wbtcDeposited">Loading...</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Protocol Health</span>
+                    <span class="stat-value" id="protocolHealth">Loading...</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>👤 Your Account</h3>
+                <div class="stat">
+                    <span class="stat-label">Address</span>
+                    <span class="stat-value" id="userAddress">Not connected</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">DSC Balance</span>
+                    <span class="stat-value" id="dscBalance">0 DSC</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Health Factor</span>
+                    <span class="stat-value" id="healthFactor">N/A</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Liquidation Risk</span>
+                    <span class="stat-value" id="liquidationRisk">Low</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>💰 Collateral Positions</h3>
+                <div class="stat">
+                    <span class="stat-label">WETH Deposited</span>
+                    <span class="stat-value" id="userWethDeposited">0 WETH</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">WBTC Deposited</span>
+                    <span class="stat-value" id="userWbtcDeposited">0 WBTC</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Total Collateral Value</span>
+                    <span class="stat-value" id="totalCollateralValue">$0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Max DSC Mintable</span>
+                    <span class="stat-value" id="maxDscMintable">0 DSC</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📈 Analytics</h3>
+                <div class="stat">
+                    <span class="stat-label">Collateral Ratio</span>
+                    <span class="stat-value" id="collateralRatio">0%</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Utilization Rate</span>
+                    <span class="stat-value" id="utilizationRate">0%</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Your Share</span>
+                    <span class="stat-value" id="userShare">0%</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Last Activity</span>
+                    <span class="stat-value" id="lastActivity">Never</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📋 Recent Activity</h3>
+                <div id="transactionHistory" style="max-height: 200px; overflow-y: auto;">
+                    <div class="stat">
+                        <span class="stat-label">No transactions yet</span>
+                        <span class="stat-value">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <h2 style="color: white; text-align: center; margin: 30px 0;">📊 Protocol Analytics</h2>
+            <div class="grid">
+                <div class="card chart-card">
+                    <h3>💎 Collateral Distribution</h3>
+                    <canvas id="collateralChart" width="300" height="200"></canvas>
+                </div>
+
+                <div class="card chart-card">
+                    <h3>📊 Health Factor Trends</h3>
+                    <canvas id="healthChart" width="300" height="200"></canvas>
+                </div>
+
+                <div class="card chart-card">
+                    <h3>💰 DSC Supply vs Collateral</h3>
+                    <canvas id="supplyChart" width="300" height="200"></canvas>
+                </div>
+
+                <div class="card chart-card">
+                    <h3>⚡ Protocol Activity</h3>
+                    <canvas id="activityChart" width="300" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <h3>🔗 Wallet Connection</h3>
+
+            <div id="walletSection">
+                <button id="connectBtn" class="btn connect-btn">
+                    🔌 Connect MetaMask
+                </button>
+                <button id="disconnectBtn" class="btn" style="display: none; background: #dc3545;">
+                    🔌 Disconnect
+                </button>
+            </div>
+
+            <div id="actionForms" style="display: none;">
+                <h3 style="margin-top: 30px;">⚡ Actions</h3>
+                <div class="form-group">
+                    <label for="actionType">Action Type</label>
+                    <select id="actionType">
+                        <option value="deposit">Deposit Collateral</option>
+                        <option value="mint">Mint DSC</option>
+                        <option value="redeem">Redeem Collateral</option>
+                        <option value="burn">Burn DSC</option>
+                        <option value="liquidate">Liquidate Position</option>
+                    </select>
+                </div>
+
+                <div id="collateralForm" class="form-group">
+                    <label for="collateralType">Collateral Type</label>
+                    <select id="collateralType">
+                        <option value="weth">WETH</option>
+                        <option value="wbtc">WBTC</option>
+                    </select>
+                </div>
+
+                <div id="liquidateForm" class="form-group" style="display: none;">
+                    <label for="liquidateAddress">User to Liquidate</label>
+                    <input type="text" id="liquidateAddress" placeholder="0x...">
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">Amount</label>
+                    <input type="number" id="amount" step="0.01" placeholder="Enter amount">
+                </div>
+
+                <button id="executeBtn" class="btn">
+                    ⚡ Execute Transaction
+                </button>
+            </div>
+
+            <div id="status" class="status info">
+                Connect your wallet to interact with the protocol
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+</body>
+</html>

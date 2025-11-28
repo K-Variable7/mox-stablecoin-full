@@ -1,0 +1,89 @@
+[project]
+src = "src"
+out = "out"
+dot_env = ".env"
+name = "moccasin_project"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["snekmate"]
+
+# ------------------------------------------------------------------
+#                        NETWORK CONTRACTS
+# ------------------------------------------------------------------
+[networks.zksync.contracts]
+eth_usd_price_feed = { address = "0x28D4c826C312F37E6818c8e9ed3570c33b7c5C19" }
+btc_usd_price_feed = { address = "0x7Ce2C3C69f3a9b6C8A8b4b9b9b9b9b9b9b9b9b9b" }
+weth = { address = "0x02968DB479C67D1a6c2b0F6A4B5A5A5A5A5A5A5A" }
+wbtc = { address = "0xBBeB516fb02a01611cBBE0453Fe3c580D7281011" }
+
+[networks.sepolia.contracts]
+eth_usd_price_feed = { address = "0xfEefF7c3fB57d18C5C6Cdd71e45D2D0b4F9377bF" }
+btc_usd_price_feed = { address = "0x95Bc57e794aeb02E4a16eff406147f3ce2531F83" }
+weth = { address = "0xf00DAD97284D0c6F06dc4Db3c32454D4292c6813" }
+wbtc = { address = "0xBBeB516fb02a01611cBBE0453Fe3c580D7281011" }
+
+[networks.tenderly.contracts]
+eth_usd_price_feed = { address = "0xfEefF7c3fB57d18C5C6Cdd71e45D2D0b4F9377bF" }
+btc_usd_price_feed = { address = "0x95Bc57e794aeb02E4a16eff406147f3ce2531F83" }
+weth = { address = "0xf00DAD97284D0c6F06dc4Db3c32454D4292c6813" }
+wbtc = { address = "0xBBeB516fb02a01611cBBE0453Fe3c580D7281011" }
+
+[networks.pyevm]
+is_zksync = false
+
+# ------------------------------------------------------------------
+#                            DEPLOYERS
+# ------------------------------------------------------------------
+[networks.contracts.eth_usd_price_feed]
+deployer_script = "script/mocks/deploy_price_feed.py"
+
+[networks.contracts.btc_usd_price_feed]
+deployer_script = "script/mocks/deploy_price_feed.py"
+
+[networks.contracts.weth]
+deployer_script = "script/mocks/deploy_collateral.py"
+
+[networks.contracts.wbtc]
+deployer_script = "script/mocks/deploy_collateral.py"
+
+[networks.contracts.decentralized_stable_coin]
+deployer_script = "script/deploy_dsc.py"
+
+# ------------------------------------------------------------------
+#                         NETWORKS CONFIG
+# ------------------------------------------------------------------
+[networks.anvil]
+url = "http://127.0.0.1:8545"
+prompt_live = false
+save_to_db = false
+chain_id = 31337
+default_account_name = "anvil1"
+unsafe_password_file = "$ANVIL_PASSWORD_FILE"
+
+[networks.sepolia]
+url = "$SEPOLIA_RPC_URL"
+chain_id = 11155111
+default_account_name = "import"
+explorer_url = "https://eth-sepolia.blockscout.com"
+explorer_type = "blockscout"
+unsafe_password_file = "$IMPORT_PASSWORD_FILE"
+
+[networks.zksync-sepolia]
+url = "$ZKSYNC_RPC_URL"
+chain_id = 300
+is_zksync = true
+prompt_live = true
+default_account_name = "import"
+explorer_type = "zksyncexplorer"
+explorer_url = "https://explorer.sepolia.era.zksync.dev"
+unsafe_password_file = "$IMPORT_PASSWORD_FILE"
+
+[networks.tenderly]
+url = "$TENDERLY_RPC_URL"
+chain_id = 111555111
+default_account_name = "test1"
+unsafe_password_file = "$ANVIL_PASSWORD_FILE"
+
+# You can view all configuration options at https://cyfrin.github.io/moccasin/all_moccasin_toml_parameters.html
